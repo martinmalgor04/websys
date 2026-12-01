@@ -145,6 +145,19 @@
     });
   }
 
+  /**
+   * form.reset() restaura el select nativo sin disparar "change", así que el
+   * botón visible quedaba mostrando la opción anterior. El evento "reset" se
+   * dispara antes de restaurar los valores: por eso el sync va diferido.
+   */
+  function syncOnFormReset(select, sync, defer) {
+    var form = select.form;
+    if (!form) return;
+    form.addEventListener('reset', function () {
+      (defer || setTimeout)(sync, 0);
+    });
+  }
+
   function initCustomSelects() {
     var wraps = document.querySelectorAll('.cult-form-select-wrap');
     if (!wraps.length) return;
@@ -278,6 +291,7 @@
       });
 
       select.addEventListener('change', syncDisplay);
+      syncOnFormReset(select, syncDisplay);
       syncDisplay();
     });
   }
@@ -292,7 +306,7 @@
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { linkSelectLabel: linkSelectLabel };
+    module.exports = { linkSelectLabel: linkSelectLabel, syncOnFormReset: syncOnFormReset };
   }
 
   if (typeof document === 'undefined') return;
