@@ -1,10 +1,17 @@
 		<!-- Favicon -->
 		<link rel="icon" href="favicon.ico" type="image/x-icon">
         
+        <?php
+        // Los CSS se cachean 7 días (.htaccess): versionar por fecha de modificación.
+        $sysCssVer = static function ($path) {
+            $file = __DIR__ . '/../' . $path;
+            return file_exists($file) ? @filemtime($file) : time();
+        };
+        ?>
 		<!-- Box Icons -->
-        <link rel="preload" href="assets/fonts/boxicons/css/boxicons.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+        <link rel="preload" href="assets/fonts/boxicons/css/boxicons.min.css?v=<?= $sysCssVer('assets/fonts/boxicons/css/boxicons.min.css') ?>" as="style" onload="this.onload=null;this.rel='stylesheet'">
         <noscript>
-            <link rel="stylesheet" href="assets/fonts/boxicons/css/boxicons.min.css">
+            <link rel="stylesheet" href="assets/fonts/boxicons/css/boxicons.min.css?v=<?= $sysCssVer('assets/fonts/boxicons/css/boxicons.min.css') ?>">
         </noscript>
         <link rel="preload" href="assets/fonts/boxicons/fonts/boxicons.woff2" as="font" type="font/woff2" crossorigin>
         
@@ -23,16 +30,16 @@
         </noscript>
         
         <!-- Main CSS -->
-        <link href="assets/css/sys_style.min.css" rel="stylesheet">
-        <link rel="preload" href="assets/css/modules/dark-mode.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+        <link href="assets/css/sys_style.min.css?v=<?= $sysCssVer('assets/css/sys_style.min.css') ?>" rel="stylesheet">
+        <link rel="preload" href="assets/css/modules/dark-mode.css?v=<?= $sysCssVer('assets/css/modules/dark-mode.css') ?>" as="style" onload="this.onload=null;this.rel='stylesheet'">
         <noscript>
-            <link href="assets/css/modules/dark-mode.css" rel="stylesheet">
+            <link href="assets/css/modules/dark-mode.css?v=<?= $sysCssVer('assets/css/modules/dark-mode.css') ?>" rel="stylesheet">
         </noscript>
         
         <!-- Product card styling -->
-        <link rel="preload" href="assets/css/product-cards.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+        <link rel="preload" href="assets/css/product-cards.css?v=<?= $sysCssVer('assets/css/product-cards.css') ?>" as="style" onload="this.onload=null;this.rel='stylesheet'">
         <noscript>
-            <link href="assets/css/product-cards.css" rel="stylesheet">
+            <link href="assets/css/product-cards.css?v=<?= $sysCssVer('assets/css/product-cards.css') ?>" rel="stylesheet">
         </noscript>
 
         <!-- Cult UI styles (efectos shimmer, neumorph, marquee, FAB, animated counters) -->
