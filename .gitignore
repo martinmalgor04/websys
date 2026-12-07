@@ -46,5 +46,3 @@ error_log
 .htpasswd
 .DS_Store
 .atl/
-.engram/cloud.json
-.engram/engram.db
