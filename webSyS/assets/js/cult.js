@@ -158,6 +158,18 @@
     });
   }
 
+  /**
+   * Al salir con Tab el menú quedaba abierto tapando los campos siguientes
+   * (solo se cerraba con click afuera o Escape). Se cierra cuando el foco pasa
+   * a un elemento fuera del select; sin destino (cambio de ventana) no se toca.
+   */
+  function closeOnFocusOut(wrap, setOpen) {
+    wrap.addEventListener('focusout', function (e) {
+      var next = e.relatedTarget;
+      if (next && !wrap.contains(next)) setOpen(false);
+    });
+  }
+
   function initCustomSelects() {
     var wraps = document.querySelectorAll('.cult-form-select-wrap');
     if (!wraps.length) return;
@@ -290,6 +302,8 @@
         if (!wrap.contains(e.target)) setOpen(false);
       });
 
+      closeOnFocusOut(wrap, setOpen);
+
       select.addEventListener('change', syncDisplay);
       syncOnFormReset(select, syncDisplay);
       syncDisplay();
@@ -306,7 +320,11 @@
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { linkSelectLabel: linkSelectLabel, syncOnFormReset: syncOnFormReset };
+    module.exports = {
+      linkSelectLabel: linkSelectLabel,
+      syncOnFormReset: syncOnFormReset,
+      closeOnFocusOut: closeOnFocusOut
+    };
   }
 
   if (typeof document === 'undefined') return;
