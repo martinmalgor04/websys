@@ -5,6 +5,22 @@
  * y contenido visual rico. Reutiliza cult-check-list, cult-product-scoped.
  */
 
+if (!function_exists('cultWebpCandidate')) {
+    /**
+     * Sibling .webp path for a jpg/png module image, or null when none was
+     * converted yet. Lets renderCultModulesDetailed() upgrade images to webp
+     * one at a time, without callers tracking which ones have a sibling.
+     */
+    function cultWebpCandidate(string $imagePath, string $baseDir): ?string
+    {
+        if (!preg_match('/\.(jpe?g|png)$/i', $imagePath)) {
+            return null;
+        }
+        $webpPath = preg_replace('/\.(jpe?g|png)$/i', '.webp', $imagePath);
+        return file_exists($baseDir . '/' . $webpPath) ? $webpPath : null;
+    }
+}
+
 if (!function_exists('renderCultModulesDetailed')) {
     /**
      * @param array $modules Lista de módulos:
@@ -72,6 +88,7 @@ if (!function_exists('renderCultModulesDetailed')) {
                         $m_eyebrow   = $module['eyebrow']     ?? '';
                         $m_icon      = $module['icon']        ?? 'bx bx-cube';
                         $m_image     = $module['image']       ?? '';
+                        $m_image_webp = $m_image ? cultWebpCandidate($m_image, __DIR__ . '/../..') : null;
                         $m_number    = $module['number']      ?? str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT);
                         $m_desc      = $module['description'] ?? '';
                         $m_features  = $module['features']    ?? [];
@@ -81,11 +98,16 @@ if (!function_exists('renderCultModulesDetailed')) {
                         <div class="col-lg-6">
                             <?php if ($m_image): ?>
                             <div class="cult-modules-detailed__media rounded-4 overflow-hidden">
-                                <img src="<?= htmlspecialchars($m_image, ENT_QUOTES, 'UTF-8') ?>"
-                                     alt="<?= htmlspecialchars($m_title, ENT_QUOTES, 'UTF-8') ?>"
-                                     class="img-fluid w-100"
-                                     loading="lazy"
-                                     decoding="async">
+                                <picture>
+                                    <?php if ($m_image_webp): ?>
+                                    <source srcset="<?= htmlspecialchars($m_image_webp, ENT_QUOTES, 'UTF-8') ?>" type="image/webp">
+                                    <?php endif; ?>
+                                    <img src="<?= htmlspecialchars($m_image, ENT_QUOTES, 'UTF-8') ?>"
+                                         alt="<?= htmlspecialchars($m_title, ENT_QUOTES, 'UTF-8') ?>"
+                                         class="img-fluid w-100"
+                                         loading="lazy"
+                                         decoding="async">
+                                </picture>
                             </div>
                             <?php else: ?>
                             <motion-tilt max-tilt="4" speed="400" style="display:block;">
