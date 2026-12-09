@@ -125,6 +125,7 @@ function blog_map_post(array $wp): array
     $slug = (string) ($wp['slug'] ?? '');
 
     return [
+        'id' => (int) ($wp['id'] ?? 0),
         'slug' => $slug,
         'url' => '/blog/' . $slug,
         'title' => blog_plain_text($wp['title']['rendered'] ?? ''),
@@ -134,7 +135,10 @@ function blog_map_post(array $wp): array
         'date_label' => blog_format_date((string) ($wp['date'] ?? '')),
         'modified' => (string) ($wp['modified'] ?? $wp['date'] ?? ''),
         'author' => (string) ($embedded['author'][0]['name'] ?? ''),
+        'author_url' => (string) ($embedded['author'][0]['url'] ?? ''),
         'image' => $media['source_url'] ?? null,
+        'image_width' => isset($media['media_details']['width']) ? (int) $media['media_details']['width'] : null,
+        'image_height' => isset($media['media_details']['height']) ? (int) $media['media_details']['height'] : null,
         'image_alt' => (string) ($media['alt_text'] ?? ''),
         'categories' => blog_map_terms($terms, 'category'),
         'tags' => blog_map_terms($terms, 'post_tag'),

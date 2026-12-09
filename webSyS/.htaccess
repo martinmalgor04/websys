@@ -36,9 +36,10 @@ ErrorDocument 500 /500.php
     deny from all
 </Files>
 
-<Files ~ "\.(log|txt|md)$">
+# robots.txt y la clave de IndexNow tienen que ser públicos; el resto de .txt/.log/.md no.
+<FilesMatch "^(?!robots\.txt$|b4d1f6b13b54670b8805f90ba6b8092c\.txt$).*\.(log|txt|md)$">
     deny from all
-</Files>
+</FilesMatch>
 
 # Proteger archivos de configuración
 <Files ~ "config\.php$">
