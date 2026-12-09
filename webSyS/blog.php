@@ -14,6 +14,7 @@ initSecurity();
 require_once(__DIR__ . '/includes/blog/wp-client.php');
 require_once(__DIR__ . '/includes/blog/filters.php');
 require_once(__DIR__ . '/includes/blog/feed.php');
+require_once(__DIR__ . '/includes/blog/seo.php');
 
 $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
 
@@ -110,19 +111,21 @@ $ogImage = ($post['image'] ?? null) ?: SITE_URL . '/assets/img/sharing/servicios
         <meta property="og:locale" content="es_AR">
         <meta name="twitter:card" content="summary_large_image">
         <link rel="alternate" type="application/rss+xml" title="Blog de <?= $e(SITE_NAME) ?>" href="<?= $e(SITE_URL) ?>/blog/feed">
-        <?php if ($post): ?>
-        <meta property="article:published_time" content="<?= $e($post['date']) ?>">
-        <script type="application/ld+json"><?= json_encode([
-            '@context' => 'https://schema.org',
-            '@type' => 'BlogPosting',
-            'headline' => $post['title'],
-            'description' => $description,
-            'datePublished' => $post['date'],
-            'image' => $ogImage,
-            'author' => ['@type' => 'Organization', 'name' => SITE_NAME],
-            'publisher' => ['@type' => 'Organization', 'name' => SITE_NAME, 'url' => SITE_URL],
-            'mainEntityOfPage' => $canonical,
-        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
+        <?php
+        $jsonLd = fn($data) => json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
+        if ($post):
+            $article = blog_article_schema(['excerpt' => $description] + $post, $canonical, $ogImage, SITE_NAME, SITE_URL);
+        ?>
+        <meta property="article:published_time" content="<?= $e($article['datePublished'] ?? '') ?>">
+        <meta property="article:modified_time" content="<?= $e($article['dateModified'] ?? '') ?>">
+        <?php if (!empty($post['image_width'])): ?>
+        <meta property="og:image:width" content="<?= (int) $post['image_width'] ?>">
+        <meta property="og:image:height" content="<?= (int) $post['image_height'] ?>">
+        <?php endif; ?>
+        <script type="application/ld+json"><?= $jsonLd($article) ?></script>
+        <script type="application/ld+json"><?= $jsonLd(blog_breadcrumb_schema(SITE_URL, $post['categories'][0] ?? null, $post['title'], $canonical)) ?></script>
+        <?php elseif (!$cmsDown): ?>
+        <script type="application/ld+json"><?= $jsonLd(blog_breadcrumb_schema(SITE_URL, $activeCategory ?? null, null, null)) ?></script>
         <?php endif; ?>
         <?php include(__DIR__ . '/includes/link.php'); ?>
         <link rel="stylesheet" href="assets/css/blog.css?v=<?= @filemtime(__DIR__ . '/assets/css/blog.css') ?>">
@@ -174,7 +177,7 @@ $ogImage = ($post['image'] ?? null) ?: SITE_URL . '/assets/img/sharing/servicios
                 <?php elseif ($post): ?>
                     <article class="blog-article mx-auto">
                         <?php if ($post['image']): ?>
-                            <img class="blog-article__cover" src="<?= $e($post['image']) ?>" alt="<?= $e($post['image_alt']) ?>">
+                            <img class="blog-article__cover" src="<?= $e($post['image']) ?>" alt="<?= $e($post['image_alt']) ?>"<?= $post['image_width'] ? ' width="' . (int) $post['image_width'] . '" height="' . (int) $post['image_height'] . '"' : '' ?> fetchpriority="high">
                         <?php endif; ?>
                         <div class="blog-content">
                             <?= $post['content'] /* HTML del CMS, filtrado por blog_clean_html() */ ?>
@@ -210,6 +213,26 @@ $ogImage = ($post['image'] ?? null) ?: SITE_URL . '/assets/img/sharing/servicios
                         </script>
                         <p class="mt-5"><a href="blog" class="btn btn-outline-primary"><i class="bx bx-left-arrow-alt me-1"></i>Volver al blog</a></p>
                     </article>
+
+                    <?php $related = blog_get_related($post); ?>
+                    <?php if ($related): ?>
+                        <aside class="blog-related" aria-labelledby="blog-related-title">
+                            <h2 id="blog-related-title" class="h4 mb-4">Seguí leyendo</h2>
+                            <div class="row g-4">
+                                <?php foreach ($related as $item): ?>
+                                    <div class="col-md-4">
+                                        <a class="blog-related__item" href="<?= $e(ltrim($item['url'], '/')) ?>">
+                                            <?php if ($item['image']): ?>
+                                                <img src="<?= $e($item['image']) ?>" alt="" loading="lazy" decoding="async"<?= $item['image_width'] ? ' width="' . (int) $item['image_width'] . '" height="' . (int) $item['image_height'] . '"' : '' ?>>
+                                            <?php endif; ?>
+                                            <span class="blog-related__title"><?= $e($item['title']) ?></span>
+                                            <span class="blog-related__date"><?= $e($item['date_label']) ?></span>
+                                        </a>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        </aside>
+                    <?php endif; ?>
 
                 <?php else: ?>
                     <?php $isFiltered = $activeCategory || $activeTag || $filters['q']; ?>
@@ -258,7 +281,7 @@ $ogImage = ($post['image'] ?? null) ?: SITE_URL . '/assets/img/sharing/servicios
                                     <a href="<?= $e(ltrim($item['url'], '/')) ?>" class="blog-card__link">
                                         <div class="blog-card__media">
                                             <?php if ($item['image']): ?>
-                                                <img src="<?= $e($item['image']) ?>" alt="<?= $e($item['image_alt']) ?>" loading="lazy">
+                                                <img src="<?= $e($item['image']) ?>" alt="<?= $e($item['image_alt']) ?>" loading="lazy" decoding="async"<?= $item['image_width'] ? ' width="' . (int) $item['image_width'] . '" height="' . (int) $item['image_height'] . '"' : '' ?>>
                                             <?php else: ?>
                                                 <i class="bx bx-news" aria-hidden="true"></i>
                                             <?php endif; ?>

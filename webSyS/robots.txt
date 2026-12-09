@@ -53,3 +53,6 @@ Allow: /
 # Sitemap
 Sitemap: https://serviciosysistemas.com.ar/sitemap.php
 
+# RSS del blog
+# https://serviciosysistemas.com.ar/blog/feed
+
