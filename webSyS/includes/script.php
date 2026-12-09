@@ -10,10 +10,10 @@
         <script src="assets/js/cult.js?v=<?= $cultJsVer ?>" defer></script>
         
 		<!-- Swiper Slider - CDN -->
-        <script src="https://cdn.jsdelivr.net/npm/swiper@8/swiper-bundle.min.js"></script>
-        
+        <script src="https://cdn.jsdelivr.net/npm/swiper@8/swiper-bundle.min.js" defer></script>
+
 		<!-- AOS Animations - CDN -->
-        <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+        <script src="https://unpkg.com/aos@2.3.1/dist/aos.js" defer></script>
         <script>
             const hasElement = (selector) => document.querySelector(selector) !== null;
             const isMobile = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
@@ -180,13 +180,17 @@
                 }
             };
 
-            initSwiperClassic();
-            initSwiperPartners();
-            if ('requestIdleCallback' in window) {
-                requestIdleCallback(initReportesSwipers, { timeout: 2000 });
-            } else {
-                setTimeout(initReportesSwipers, 600);
-            }
+            // Swiper/AOS now load with `defer`, so they execute only once
+            // parsing finishes: wait for DOMContentLoaded before touching them.
+            document.addEventListener('DOMContentLoaded', function() {
+                initSwiperClassic();
+                initSwiperPartners();
+                if ('requestIdleCallback' in window) {
+                    requestIdleCallback(initReportesSwipers, { timeout: 2000 });
+                } else {
+                    setTimeout(initReportesSwipers, 600);
+                }
+            });
 
         </script>
         
