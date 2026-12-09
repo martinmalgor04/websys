@@ -97,3 +97,8 @@ a.blog-chip:hover { filter: brightness(.95); }
 .blog-related__title { font-family: 'Sora', sans-serif; font-weight: 700; line-height: 1.35; }
 .blog-related__item:hover .blog-related__title { color: var(--cult-blue, #0d6efd); }
 .blog-related__date { font-size: .8rem; color: var(--cult-ink-400, #717a99); }
+
+/* Autor de la nota */
+.blog-byline { display: inline-flex; align-items: center; gap: .6rem; font-size: .95rem; opacity: .9; }
+.blog-byline a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.blog-byline__avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255, 255, 255, .5); }

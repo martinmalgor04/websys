@@ -26,7 +26,10 @@ $wp = [
     'id' => 9, 'slug' => 'ia', 'date' => '2026-12-09T11:00:00', 'modified' => '2026-12-09T12:00:00',
     'title' => ['rendered' => 'IA'],
     '_embedded' => [
-        'author' => [['name' => 'Martin Malgor', 'url' => 'https://www.linkedin.com/in/ejemplo']],
+        'author' => [[
+            'name' => 'Martin Malgor', 'url' => 'https://www.linkedin.com/in/ejemplo',
+            'avatar_urls' => ['24' => 'https://cdn.example.com/a24.png', '96' => 'https://cdn.example.com/a96.png'],
+        ]],
         'wp:featuredmedia' => [['source_url' => 'https://cms.example.com/i.jpg', 'media_details' => ['width' => 1200, 'height' => 630]]],
     ],
 ];
@@ -37,6 +40,8 @@ check('map: image size', [1200, 630], [$post['image_width'], $post['image_height
 $bare = blog_map_post(['slug' => 'x', 'date' => '', 'title' => ['rendered' => 'X']]);
 check('map: no id', 0, $bare['id']);
 check('map: no author url', '', $bare['author_url']);
+check('map: author avatar uses the largest size', 'https://cdn.example.com/a96.png', $post['author_avatar']);
+check('map: no author avatar', '', $bare['author_avatar']);
 check('map: no image size', [null, null], [$bare['image_width'], $bare['image_height']]);
 
 // --- breadcrumb ------------------------------------------------------------

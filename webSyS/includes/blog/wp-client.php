@@ -117,6 +117,16 @@ function blog_map_terms(array $groups, string $taxonomy): array
     return $terms;
 }
 
+/** Avatar más grande que informe WordPress (avatar_urls: tamaño => URL), o '' si no hay. */
+function blog_author_avatar($avatars): string
+{
+    if (!is_array($avatars) || !$avatars) {
+        return '';
+    }
+    krsort($avatars, SORT_NUMERIC);
+    return (string) reset($avatars);
+}
+
 function blog_map_post(array $wp): array
 {
     $embedded = $wp['_embedded'] ?? [];
@@ -136,6 +146,7 @@ function blog_map_post(array $wp): array
         'modified' => (string) ($wp['modified'] ?? $wp['date'] ?? ''),
         'author' => (string) ($embedded['author'][0]['name'] ?? ''),
         'author_url' => (string) ($embedded['author'][0]['url'] ?? ''),
+        'author_avatar' => blog_author_avatar($embedded['author'][0]['avatar_urls'] ?? []),
         'image' => $media['source_url'] ?? null,
         'image_width' => isset($media['media_details']['width']) ? (int) $media['media_details']['width'] : null,
         'image_height' => isset($media['media_details']['height']) ? (int) $media['media_details']['height'] : null,

@@ -152,6 +152,20 @@ $ogImage = ($post['image'] ?? null) ?: SITE_URL . '/assets/img/sharing/servicios
                                 <?php endforeach; ?>
                                 <time datetime="<?= $e($post['date']) ?>"><?= $e($post['date_label']) ?></time>
                             </p>
+                            <?php if ($post['author'] !== ''): ?>
+                                <p class="blog-byline mt-3 mb-0">
+                                    <?php if ($post['author_avatar'] !== ''): ?>
+                                        <img class="blog-byline__avatar" src="<?= $e($post['author_avatar']) ?>" alt="" width="40" height="40" loading="lazy">
+                                    <?php endif; ?>
+                                    <span>Por
+                                        <?php if ($post['author_url'] !== ''): ?>
+                                            <a href="<?= $e($post['author_url']) ?>" rel="author noopener" target="_blank"><?= $e($post['author']) ?></a>
+                                        <?php else: ?>
+                                            <?= $e($post['author']) ?>
+                                        <?php endif; ?>
+                                    </span>
+                                </p>
+                            <?php endif; ?>
                         <?php else: ?>
                             <span class="cult-eyebrow cult-eyebrow--light mb-4 d-inline-flex">
                                 <i class="bx bx-news" aria-hidden="true"></i> Blog
@@ -292,6 +306,7 @@ $ogImage = ($post['image'] ?? null) ?: SITE_URL . '/assets/img/sharing/servicios
                                                     <span class="blog-chip"><?= $e($item['categories'][0]['name']) ?></span>
                                                 <?php endif; ?>
                                                 <time datetime="<?= $e($item['date']) ?>"><?= $e($item['date_label']) ?></time>
+                                                <?php if ($item['author'] !== ''): ?>· <?= $e($item['author']) ?><?php endif; ?>
                                             </p>
                                             <h2 class="blog-card__title"><?= $e($item['title']) ?></h2>
                                             <p class="blog-card__excerpt"><?= $e(blog_truncate($item['excerpt'], 160)) ?></p>
