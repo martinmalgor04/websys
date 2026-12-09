@@ -201,14 +201,10 @@ function blog_fetch(string $url, ?string $cacheDir = null, ?int $ttl = null, ?ca
     return $cached ?: null;
 }
 
-/** Listado paginado de posts publicados. */
-function blog_get_posts(int $page = 1): ?array
+/** Listado paginado de posts publicados; $query viene de blog_posts_query(). */
+function blog_get_posts(array $query): ?array
 {
-    $res = blog_fetch(blog_api_url(BLOG_CMS_URL, 'posts', [
-        'per_page' => BLOG_PER_PAGE,
-        'page' => $page,
-        '_embed' => 'author,wp:featuredmedia,wp:term',
-    ]));
+    $res = blog_fetch(blog_api_url(BLOG_CMS_URL, 'posts', $query));
     if ($res === null) {
         return null;
     }

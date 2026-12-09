@@ -12,6 +12,7 @@ require_once(__DIR__ . '/includes/security-init.php');
 initSecurity();
 
 require_once(__DIR__ . '/includes/blog/wp-client.php');
+require_once(__DIR__ . '/includes/blog/filters.php');
 
 $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
 
@@ -35,8 +36,34 @@ if ($rawSlug !== null && $rawSlug !== '') {
         return;
     }
 } else {
-    $page = blog_sanitize_page($_GET['pagina'] ?? null);
-    $listing = blog_get_posts($page);
+    $filters = blog_filters_from_request($_GET);
+    $page = $filters['pagina'];
+    $allCategories = blog_get_terms('categories');
+    $allTags = blog_get_terms('tags');
+    $categories = blog_terms_with_posts($allCategories); // solo para los chips
+    $activeCategory = blog_find_term(blog_decode_term_names($allCategories), $filters['categoria']);
+    $activeTag = blog_find_term(blog_decode_term_names($allTags), $filters['etiqueta']);
+
+    // Un filtro con slug desconocido es una URL rota: 404 (salvo que el CMS esté caído).
+    // Una categoría existente sin notas muestra el listado vacío.
+    if (($filters['categoria'] && !$activeCategory && $allCategories) || ($filters['etiqueta'] && !$activeTag && $allTags)) {
+        http_response_code(404);
+        include __DIR__ . '/404.php';
+        return;
+    }
+
+    $listing = blog_get_posts(blog_posts_query(
+        $page,
+        $activeCategory['id'] ?? null,
+        $activeTag['id'] ?? null,
+        $filters['q']
+    ));
+    // WordPress responde 400 a una página fuera de rango: tratarla como inexistente.
+    if ($listing === null && $page > 1) {
+        http_response_code(404);
+        include __DIR__ . '/404.php';
+        return;
+    }
     $cmsDown = $listing === null;
 }
 
@@ -51,9 +78,12 @@ if ($post) {
     $description = blog_truncate($post['excerpt'], 160);
     $canonical = SITE_URL . $post['url'];
 } else {
-    $titleTag = 'Blog - ' . SITE_NAME;
+    $section = $activeCategory['name'] ?? (isset($activeTag) && $activeTag ? '#' . $activeTag['name'] : null);
+    $titleTag = ($section ? $section . ' | ' : '') . 'Blog - ' . SITE_NAME;
     $description = 'Tips de Tango, novedades, impuestos y casos de clientes de Servicios y Sistemas, distribuidor de Tango Software en el NEA.';
-    $canonical = $blogUrl . (isset($page) && $page > 1 ? '?pagina=' . $page : '');
+    // Las búsquedas no se indexan; categorías y etiquetas sí, con su propia URL canónica.
+    $isSearch = !empty($filters['q']);
+    $canonical = SITE_URL . '/' . blog_list_url($isSearch ? [] : $filters);
 }
 $ogImage = ($post['image'] ?? null) ?: SITE_URL . '/assets/img/sharing/serviciosysistemas_.jpg';
 ?>
@@ -65,7 +95,7 @@ $ogImage = ($post['image'] ?? null) ?: SITE_URL . '/assets/img/sharing/servicios
         <base href="/">
         <title><?= $e($titleTag) ?></title>
         <meta name="description" content="<?= $e($description) ?>">
-        <?php if ($cmsDown): ?>
+        <?php if ($cmsDown || !empty($isSearch)): ?>
         <meta name="robots" content="noindex">
         <?php else: ?>
         <link rel="canonical" href="<?= $e($canonical) ?>">
@@ -113,7 +143,7 @@ $ogImage = ($post['image'] ?? null) ?: SITE_URL . '/assets/img/sharing/servicios
                             <h1 class="cult-display mb-4"><?= $e($post['title']) ?></h1>
                             <p class="blog-meta mb-0">
                                 <?php foreach ($post['categories'] as $cat): ?>
-                                    <span class="blog-chip blog-chip--light"><?= $e($cat['name']) ?></span>
+                                    <a class="blog-chip blog-chip--light" href="<?= $e(blog_list_url(['categoria' => $cat['slug']])) ?>"><?= $e($cat['name']) ?></a>
                                 <?php endforeach; ?>
                                 <time datetime="<?= $e($post['date']) ?>"><?= $e($post['date_label']) ?></time>
                             </p>
@@ -150,19 +180,53 @@ $ogImage = ($post['image'] ?? null) ?: SITE_URL . '/assets/img/sharing/servicios
                         <?php if ($post['tags']): ?>
                             <p class="blog-tags">
                                 <?php foreach ($post['tags'] as $tag): ?>
-                                    <span class="blog-chip">#<?= $e($tag['name']) ?></span>
+                                    <a class="blog-chip" href="<?= $e(blog_list_url(['etiqueta' => $tag['slug']])) ?>">#<?= $e($tag['name']) ?></a>
                                 <?php endforeach; ?>
                             </p>
                         <?php endif; ?>
                         <p class="mt-5"><a href="blog" class="btn btn-outline-primary"><i class="bx bx-left-arrow-alt me-1"></i>Volver al blog</a></p>
                     </article>
 
-                <?php elseif (!$listing['posts']): ?>
-                    <div class="blog-empty text-center mx-auto">
-                        <h2 class="h4">Muy pronto vas a encontrar acá nuestras primeras notas</h2>
+                <?php else: ?>
+                    <?php $isFiltered = $activeCategory || $activeTag || $filters['q']; ?>
+                    <div class="blog-toolbar">
+                        <form class="blog-search" action="blog" method="get" role="search">
+                            <?php if ($activeCategory): ?><input type="hidden" name="categoria" value="<?= $e($activeCategory['slug']) ?>"><?php endif; ?>
+                            <?php if ($activeTag): ?><input type="hidden" name="etiqueta" value="<?= $e($activeTag['slug']) ?>"><?php endif; ?>
+                            <label class="visually-hidden" for="blog-q">Buscar en el blog</label>
+                            <i class="bx bx-search" aria-hidden="true"></i>
+                            <input id="blog-q" type="search" name="q" maxlength="100" placeholder="Buscar notas…" value="<?= $e($filters['q'] ?? '') ?>">
+                        </form>
+                        <?php if ($categories): ?>
+                            <nav class="blog-cats" aria-label="Categorías del blog">
+                                <a class="blog-chip blog-chip--filter<?= $activeCategory ? '' : ' is-active' ?>" href="<?= $e(blog_list_url(['q' => $filters['q']])) ?>">Todas</a>
+                                <?php foreach ($categories as $cat): ?>
+                                    <a class="blog-chip blog-chip--filter<?= ($activeCategory['slug'] ?? null) === $cat['slug'] ? ' is-active' : '' ?>"
+                                       href="<?= $e(blog_list_url(['categoria' => $cat['slug'], 'q' => $filters['q']])) ?>"><?= $e($cat['name']) ?></a>
+                                <?php endforeach; ?>
+                            </nav>
+                        <?php endif; ?>
                     </div>
 
-                <?php else: ?>
+                    <?php if ($isFiltered): ?>
+                        <p class="blog-filter-summary">
+                            <?php if ($filters['q']): ?>Resultados para <strong>“<?= $e($filters['q']) ?>”</strong><?php endif; ?>
+                            <?php if ($activeTag): ?><?= $filters['q'] ? ' · ' : '' ?>Etiqueta <strong>#<?= $e($activeTag['name']) ?></strong><?php endif; ?>
+                            <?php if ($activeCategory && !$filters['q'] && !$activeTag): ?>Categoría <strong><?= $e($activeCategory['name']) ?></strong><?php endif; ?>
+                            · <a href="blog">Ver todas las notas</a>
+                        </p>
+                    <?php endif; ?>
+
+                    <?php if (!$listing['posts']): ?>
+                    <div class="blog-empty text-center mx-auto">
+                        <?php if ($isFiltered): ?>
+                            <h2 class="h4">No encontramos notas con ese criterio</h2>
+                            <p class="text-muted">Probá con otras palabras o <a href="blog">mirá todas las notas</a>.</p>
+                        <?php else: ?>
+                            <h2 class="h4">Muy pronto vas a encontrar acá nuestras primeras notas</h2>
+                        <?php endif; ?>
+                    </div>
+                    <?php else: ?>
                     <div class="row g-4">
                         <?php foreach ($listing['posts'] as $item): ?>
                             <div class="col-md-6 col-lg-4">
@@ -194,13 +258,14 @@ $ogImage = ($post['image'] ?? null) ?: SITE_URL . '/assets/img/sharing/servicios
                     <?php if ($listing['total_pages'] > 1): ?>
                         <nav class="blog-pager" aria-label="Páginas del blog">
                             <?php if ($page > 1): ?>
-                                <a class="btn btn-outline-primary" href="blog<?= $page > 2 ? '?pagina=' . ($page - 1) : '' ?>">← Más recientes</a>
+                                <a class="btn btn-outline-primary" href="<?= $e(blog_list_url(['pagina' => $page - 1] + $filters)) ?>">← Más recientes</a>
                             <?php endif; ?>
                             <span class="text-muted">Página <?= $page ?> de <?= (int) $listing['total_pages'] ?></span>
                             <?php if ($page < $listing['total_pages']): ?>
-                                <a class="btn btn-outline-primary" href="blog?pagina=<?= $page + 1 ?>">Anteriores →</a>
+                                <a class="btn btn-outline-primary" href="<?= $e(blog_list_url(['pagina' => $page + 1] + $filters)) ?>">Anteriores →</a>
                             <?php endif; ?>
                         </nav>
+                    <?php endif; ?>
                     <?php endif; ?>
                 <?php endif; ?>
                 </div>

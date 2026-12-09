@@ -47,3 +47,6 @@ error_log
 .htpasswd
 .DS_Store
 .atl/
+
+# Local-only docs (automation notes, never committed)
+docs/local/
