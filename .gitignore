@@ -28,6 +28,7 @@ validate-security.php
 # cPanel deployment protection
 ecommerce/
 php/
+!tests/php/
 Mpago/
 soporte/
 pruebagit/
