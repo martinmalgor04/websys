@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/nav-active.php';
+$nav_active = $nav_active ?? null;
+?>
 <header class="header-transparent sticky-fixed">
       <nav class="navbar navbar-expand-lg fixed-top navbar-light navbar-link-white">
         <div class="navbar-fixed-bg position-absolute"></div>
@@ -27,19 +31,19 @@
                     <div class="collapse navbar-collapse" id="mainNavbarTheme">
                         <ul class="navbar-nav ms-auto">
                           <li class="nav-item ">
-                            <a class="nav-link active" href="index.php" role="button">Inicio</a>
+                            <a <?= sys_nav_link_attrs('inicio', $nav_active) ?> href="index.php" role="button">Inicio</a>
                           </li>
 						  <li class="nav-item ">
-                            <a class="nav-link " href="index.php#product" role="button">Productos</a>
+                            <a class="nav-link" href="index.php#product" role="button">Productos</a>
                           </li>
 						  <li class="nav-item ">
-                            <a class="nav-link " href="datacenter.php" role="button">Datacenter</a>
+                            <a <?= sys_nav_link_attrs('datacenter', $nav_active) ?> href="datacenter.php" role="button">Datacenter</a>
                           </li>
 						  <li class="nav-item ">
-                            <a class="nav-link " href="gestion-it.php" role="button">Gestión IT</a>
+                            <a <?= sys_nav_link_attrs('gestion-it', $nav_active) ?> href="gestion-it.php" role="button">Gestión IT</a>
                           </li>
 						  <li class="nav-item ">
-                            <a class="nav-link " href="blog" role="button">Blog</a>
+                            <a <?= sys_nav_link_attrs('blog', $nav_active) ?> href="blog" role="button">Blog</a>
                           </li>
 						  <li class="nav-item ">
                             <a href="<?= ECOMMERCE_URL ?>" target="_blank" class="nav-link"><span class="btn btn-success btn-sm text-white">E-commerce</span></a>

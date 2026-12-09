@@ -52,6 +52,7 @@ $schema_markup = [
 include('includes/head.php');
 ?>
         <!--Header Start-->
+         <?php $nav_active = 'inicio'; ?>
          <?php include('includes/nav.php');?>
         
         <!--Main content-->
