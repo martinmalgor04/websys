@@ -29,6 +29,7 @@ initSecurity();
             <span class="small d-block ms-2">Cargando...</span>
         </div>
         <!--Header Start-->
+         <?php $nav_active = 'datacenter'; ?>
          <?php include('includes/nav.php');?>
         
         <!--Main content-->

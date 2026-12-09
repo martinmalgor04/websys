@@ -97,6 +97,7 @@ $ogImage = ($post['image'] ?? null) ?: SITE_URL . '/assets/img/sharing/servicios
     </head>
 
     <body>
+        <?php $nav_active = 'blog'; ?>
         <?php include(__DIR__ . '/includes/nav.php'); ?>
 
         <main class="main-content" id="main-content">

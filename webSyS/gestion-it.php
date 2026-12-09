@@ -107,6 +107,7 @@ $vs_rows = [
             <span class="small d-block ms-2">Cargando...</span>
         </div>
 
+        <?php $nav_active = 'gestion-it'; ?>
         <?php include('includes/nav.php');?>
 
         <main class="main-content" id="main-content">
