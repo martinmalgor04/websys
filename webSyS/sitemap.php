@@ -84,6 +84,19 @@ $urls = [
     ]
 ];
 
+// Blog: listado y notas publicadas en el CMS (si el CMS no responde, solo el listado)
+require_once(__DIR__ . '/includes/blog/wp-client.php');
+require_once(__DIR__ . '/includes/blog/feed.php');
+$blogListing = blog_get_posts(['per_page' => 100, 'page' => 1, '_fields' => 'slug,date,modified,title']);
+foreach (blog_sitemap_entries($blogListing['posts'] ?? [], $base_url) as $i => $entry) {
+    $urls[] = [
+        'loc' => $entry['loc'],
+        'lastmod' => $entry['lastmod'] ?? date('c'),
+        'changefreq' => $i === 0 ? 'weekly' : 'monthly',
+        'priority' => $i === 0 ? '0.8' : '0.6',
+    ];
+}
+
 // Generar XML del sitemap
 echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 ?>

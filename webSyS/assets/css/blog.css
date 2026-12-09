@@ -77,3 +77,14 @@ a.blog-chip:hover { filter: brightness(.95); }
   .blog-toolbar { flex-direction: row; align-items: center; justify-content: space-between; }
   .blog-search { order: 2; flex: 0 0 22rem; }
 }
+
+/* Compartir */
+.blog-share { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(13, 110, 253, .12); }
+.blog-share__label { font-weight: 600; margin-right: .5rem; }
+.blog-share__btn {
+  width: 2.6rem; height: 2.6rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1.3rem; color: var(--cult-blue-deep, #0a58ca); background: var(--cult-blue-soft, #e8f0ff);
+  border: 0; text-decoration: none; transition: transform .15s ease, background .15s ease;
+}
+.blog-share__btn:hover { transform: translateY(-2px); background: var(--cult-blue, #0d6efd); color: #fff; }
+.blog-share__copied { font-size: .85rem; color: var(--cult-emerald, #10b981); }

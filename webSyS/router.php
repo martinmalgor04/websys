@@ -140,6 +140,10 @@ if (!in_array($mainPath, $allowedFiles, true)) {
 
 // Blog: /blog/{slug} -> blog.php?slug= (igual que en .htaccess)
 if ($mainPath === 'blog') {
+    if (($pathSegments[1] ?? '') === 'feed') {
+        include 'blog-feed.php';
+        return;
+    }
     if (isset($pathSegments[1]) && $pathSegments[1] !== '') {
         $_GET['slug'] = $pathSegments[1];
     }

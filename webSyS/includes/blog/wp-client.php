@@ -132,6 +132,7 @@ function blog_map_post(array $wp): array
         'content' => blog_clean_html($wp['content']['rendered'] ?? ''),
         'date' => (string) ($wp['date'] ?? ''),
         'date_label' => blog_format_date((string) ($wp['date'] ?? '')),
+        'modified' => (string) ($wp['modified'] ?? $wp['date'] ?? ''),
         'author' => (string) ($embedded['author'][0]['name'] ?? ''),
         'image' => $media['source_url'] ?? null,
         'image_alt' => (string) ($media['alt_text'] ?? ''),
