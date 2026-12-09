@@ -39,6 +39,9 @@
                             <a class="nav-link " href="gestion-it.php" role="button">Gestión IT</a>
                           </li>
 						  <li class="nav-item ">
+                            <a class="nav-link " href="blog" role="button">Blog</a>
+                          </li>
+						  <li class="nav-item ">
                             <a href="<?= ECOMMERCE_URL ?>" target="_blank" class="nav-link"><span class="btn btn-success btn-sm text-white">E-commerce</span></a>
                           </li>
                           <li class="nav-item d-lg-none">

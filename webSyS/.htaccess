@@ -14,6 +14,10 @@ RewriteCond %{HTTP_HOST} ^api\.serviciosysistemas\.com\.ar$ [NC]
 RewriteCond %{REQUEST_URI} !^/api-tango/
 RewriteRule ^(.*)$ /api-tango/$1 [L]
 
+# Blog (contenido desde el WordPress headless en cms.)
+RewriteRule ^blog/?$ blog.php [L,QSA]
+RewriteRule ^blog/([a-z0-9-]+)/?$ blog.php?slug=$1 [L,QSA]
+
 # Regla para URLs amigables (ocultar .php)
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}\.php -f

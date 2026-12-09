@@ -38,6 +38,7 @@ $allowedFiles = [
     'gracias',
     'pronto',
     'error',
+    'blog',
     '404',
     '403',
     '500'
@@ -134,6 +135,15 @@ if (!in_array($mainPath, $allowedFiles, true)) {
     
     http_response_code(404);
     include '404.php';
+    return;
+}
+
+// Blog: /blog/{slug} -> blog.php?slug= (igual que en .htaccess)
+if ($mainPath === 'blog') {
+    if (isset($pathSegments[1]) && $pathSegments[1] !== '') {
+        $_GET['slug'] = $pathSegments[1];
+    }
+    include 'blog.php';
     return;
 }
 
