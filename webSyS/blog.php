@@ -13,6 +13,7 @@ initSecurity();
 
 require_once(__DIR__ . '/includes/blog/wp-client.php');
 require_once(__DIR__ . '/includes/blog/filters.php');
+require_once(__DIR__ . '/includes/blog/feed.php');
 
 $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
 
@@ -108,6 +109,7 @@ $ogImage = ($post['image'] ?? null) ?: SITE_URL . '/assets/img/sharing/servicios
         <meta property="og:site_name" content="<?= $e(SITE_NAME) ?>">
         <meta property="og:locale" content="es_AR">
         <meta name="twitter:card" content="summary_large_image">
+        <link rel="alternate" type="application/rss+xml" title="Blog de <?= $e(SITE_NAME) ?>" href="<?= $e(SITE_URL) ?>/blog/feed">
         <?php if ($post): ?>
         <meta property="article:published_time" content="<?= $e($post['date']) ?>">
         <script type="application/ld+json"><?= json_encode([
@@ -184,6 +186,28 @@ $ogImage = ($post['image'] ?? null) ?: SITE_URL . '/assets/img/sharing/servicios
                                 <?php endforeach; ?>
                             </p>
                         <?php endif; ?>
+                        <?php $share = blog_share_links($canonical, $post['title']); ?>
+                        <div class="blog-share" aria-label="Compartir esta nota">
+                            <span class="blog-share__label">Compartir</span>
+                            <a class="blog-share__btn" href="<?= $e($share['whatsapp']) ?>" target="_blank" rel="noopener" aria-label="Compartir por WhatsApp"><i class="bx bxl-whatsapp" aria-hidden="true"></i></a>
+                            <a class="blog-share__btn" href="<?= $e($share['linkedin']) ?>" target="_blank" rel="noopener" aria-label="Compartir en LinkedIn"><i class="bx bxl-linkedin" aria-hidden="true"></i></a>
+                            <a class="blog-share__btn" href="<?= $e($share['facebook']) ?>" target="_blank" rel="noopener" aria-label="Compartir en Facebook"><i class="bx bxl-facebook" aria-hidden="true"></i></a>
+                            <a class="blog-share__btn" href="<?= $e($share['x']) ?>" target="_blank" rel="noopener" aria-label="Compartir en X"><i class="bx bxl-twitter" aria-hidden="true"></i></a>
+                            <button type="button" class="blog-share__btn" data-copy-url="<?= $e($canonical) ?>" aria-label="Copiar link"><i class="bx bx-link" aria-hidden="true"></i></button>
+                            <span class="blog-share__copied" role="status" aria-live="polite"></span>
+                        </div>
+                        <script>
+                            document.querySelectorAll('[data-copy-url]').forEach(function (btn) {
+                                btn.addEventListener('click', function () {
+                                    var status = btn.parentNode.querySelector('.blog-share__copied');
+                                    if (!navigator.clipboard) { window.prompt('Copiá el link:', btn.dataset.copyUrl); return; }
+                                    navigator.clipboard.writeText(btn.dataset.copyUrl).then(function () {
+                                        status.textContent = 'Link copiado';
+                                        setTimeout(function () { status.textContent = ''; }, 2500);
+                                    });
+                                });
+                            });
+                        </script>
                         <p class="mt-5"><a href="blog" class="btn btn-outline-primary"><i class="bx bx-left-arrow-alt me-1"></i>Volver al blog</a></p>
                     </article>
 

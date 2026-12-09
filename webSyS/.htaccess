@@ -16,6 +16,7 @@ RewriteRule ^(.*)$ /api-tango/$1 [L]
 
 # Blog (contenido desde el WordPress headless en cms.)
 RewriteRule ^blog/?$ blog.php [L,QSA]
+RewriteRule ^blog/feed/?$ blog-feed.php [L]
 RewriteRule ^blog/([a-z0-9-]+)/?$ blog.php?slug=$1 [L,QSA]
 
 # Regla para URLs amigables (ocultar .php)
