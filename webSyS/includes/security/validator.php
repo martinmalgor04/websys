@@ -32,6 +32,11 @@ class InputValidator {
     ];
     
     /**
+     * Patrones de saltos de línea (válidos en un textarea, peligrosos en headers)
+     */
+    private static $newlinePatterns = ['/\r\n/i', '/\r/i', '/\n/i'];
+    
+    /**
      * Sanitiza una cadena de texto para prevenir XSS
      * @param string $input Texto a sanitizar
      * @param bool $allowBasicHtml Si permite HTML básico (strong, em, br)
@@ -230,11 +235,9 @@ class InputValidator {
             return false;
         }
         
-        // Verificar patrones sospechosos
-        foreach (self::$suspiciousPatterns as $pattern) {
-            if (preg_match($pattern, $message)) {
-                return false;
-            }
+        // Verificar patrones sospechosos (un mensaje puede tener varias líneas)
+        if (self::isSuspicious($message, true)) {
+            return false;
         }
         
         return true;
@@ -302,14 +305,18 @@ class InputValidator {
     /**
      * Detecta si el input contiene contenido sospechoso
      * @param string $input Texto a analizar
+     * @param bool $allowNewlines true para campos multilínea (mensaje): los saltos de línea no cuentan
      * @return bool true si es sospechoso
      */
-    public static function isSuspicious($input) {
+    public static function isSuspicious($input, $allowNewlines = false) {
         if (!is_string($input)) {
             return false;
         }
         
         foreach (self::$suspiciousPatterns as $pattern) {
+            if ($allowNewlines && in_array($pattern, self::$newlinePatterns, true)) {
+                continue;
+            }
             if (preg_match($pattern, $input)) {
                 return true;
             }
@@ -376,7 +383,7 @@ class InputValidator {
         
         // Verificar contenido sospechoso en todos los campos
         foreach ($result['data'] as $field => $value) {
-            if (self::isSuspicious($value)) {
+            if (self::isSuspicious($value, $field === 'mensaje')) {
                 $result['valid'] = false;
                 $result['errors'][$field] = 'Contenido no permitido detectado';
                 error_log("Validador: Contenido sospechoso detectado en campo '$field': " . substr($value, 0, 100));
