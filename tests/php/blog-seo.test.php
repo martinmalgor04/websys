@@ -85,5 +85,16 @@ check('indexnow: key format ok', true, blog_indexnow_key_valid('0123456789abcdef
 check('indexnow: key too short', false, blog_indexnow_key_valid('abc'));
 check('indexnow: key bad chars', false, blog_indexnow_key_valid(str_repeat('z', 31) . '/'));
 
+// IndexNow: solo notas tocadas dentro de la ventana (para correr desde cron)
+$now = (new DateTimeImmutable('2026-12-09 12:00:00', new DateTimeZone(BLOG_TZ)))->getTimestamp();
+$posts = [
+    ['slug' => 'nueva', 'url' => '/blog/nueva', 'modified' => '2026-12-09T11:30:00'],
+    ['slug' => 'borde', 'url' => '/blog/borde', 'modified' => '2026-12-09T10:00:00'],
+    ['slug' => 'vieja', 'url' => '/blog/vieja', 'modified' => '2026-12-08T09:00:00'],
+    ['slug' => 'rota', 'url' => '/blog/rota', 'modified' => ''],
+];
+check('since: keeps recent posts incl. the window edge', ['nueva', 'borde'], array_column(blog_posts_modified_since($posts, 2 * 3600, $now), 'slug'));
+check('since: nothing changed', [], blog_posts_modified_since($posts, 60, $now + 5 * 3600));
+
 echo $failures === 0 ? "\nall passed\n" : "\n$failures failed\n";
 exit($failures === 0 ? 0 : 1);

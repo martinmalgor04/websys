@@ -99,3 +99,12 @@ function blog_indexnow_payload(string $siteUrl, string $key, array $urls): array
         'urlList' => array_values($urls),
     ];
 }
+
+/** Posts cuya fecha de modificación cae dentro de los últimos $seconds (para avisar a IndexNow desde cron). */
+function blog_posts_modified_since(array $posts, int $seconds, int $now): array
+{
+    return array_values(array_filter($posts, function ($post) use ($seconds, $now) {
+        $d = blog_datetime((string) ($post['modified'] ?? ''));
+        return $d !== null && $d->getTimestamp() >= $now - $seconds;
+    }));
+}
